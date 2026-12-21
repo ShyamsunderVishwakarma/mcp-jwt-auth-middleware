@@ -1,0 +1,25 @@
+# MCP JWT auth configuration. Load with --config or MCP_AUTH_CONFIG=path.
+# Environment variables (MCP_AUTH_*) override values here.
+
+issuer = "http://127.0.0.1:9000"            # must equal the token's `iss`
+audience = ["http://127.0.0.1:8765"]         # token `aud` must contain one of these
+algorithms = ["RS256"]                       # allow-list; 'none' and HS/RS mixing are rejected
+jwks_url = "http://127.0.0.1:9000/.well-known/jwks.json"
+# public_key_file = "/etc/mcp/issuer-public.pem"   # alternative to jwks_url
+# shared_secret = "..."                            # only with algorithms = ["HS256"], >= 32 bytes
+leeway_seconds = 30                          # clock skew tolerance
+jwks_cache_seconds = 300
+resource_url = "http://127.0.0.1:8765"       # advertised in RFC 9728 metadata / WWW-Authenticate
+deny_unknown_methods = true                  # methods without a scope rule are rejected (403)
+
+# Override or extend the default scope policy. [] means "any authenticated caller".
+[method_scopes]
+"tools/list" = ["tools:read"]
+"tools/call" = ["tools:execute"]
+"resources/read" = ["resources:read"]
+"resources/write" = ["resources:write"]
+
+# Extra scopes for specific tools (added on top of tools/call's scopes).
+[tool_scopes]
+add_note = ["notes:write"]
+delete_note = ["notes:admin"]

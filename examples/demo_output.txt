@@ -1,0 +1,67 @@
+
+[ 1] no token
+     HTTP 401
+     WWW-Authenticate: Bearer realm="mcp", error="invalid_request", error_description="Missing Authorization header (expected 'Bearer <token>')", resource_metadata="http://1
+     error: {"code": -32001, "message": "Unauthorized: Missing Authorization header (expected 'Bearer <token>')", "data": {"error": "invalid_request", "error_description": 
+
+[ 2] malformed token
+     HTTP 401
+     WWW-Authenticate: Bearer realm="mcp", error="invalid_token", error_description="Malformed token: expected three dot-separated segments", resource_metadata="http://127.0
+     error: {"code": -32001, "message": "Unauthorized: Malformed token: expected three dot-separated segments", "data": {"error": "invalid_token", "error_description": "Mal
+
+[ 3] expired token
+     HTTP 401
+     WWW-Authenticate: Bearer realm="mcp", error="invalid_token", error_description="Token has expired", resource_metadata="http://127.0.0.1:37013/.well-known/oauth-protecte
+     error: {"code": -32001, "message": "Unauthorized: Token has expired", "data": {"error": "invalid_token", "error_description": "Token has expired", "www_authenticate": 
+
+[ 4] wrong audience
+     HTTP 401
+     WWW-Authenticate: Bearer realm="mcp", error="invalid_token", error_description="Token audience is not accepted (expected one of ['http://127.0.0.1:37013'])", resource_m
+     error: {"code": -32001, "message": "Unauthorized: Token audience is not accepted (expected one of ['http://127.0.0.1:37013'])", "data": {"error": "invalid_token", "err
+
+[ 5] HS256 forgery (alg not allowed)
+     HTTP 401
+     WWW-Authenticate: Bearer realm="mcp", error="invalid_token", error_description="Token algorithm 'HS256' is not allowed", resource_metadata="http://127.0.0.1:37013/.well
+     error: {"code": -32001, "message": "Unauthorized: Token algorithm 'HS256' is not allowed", "data": {"error": "invalid_token", "error_description": "Token algorithm 'HS
+
+[ 6] reader: initialize
+     HTTP 200
+     result: {"protocolVersion": "2025-06-18", "serverInfo": {"name": "secured-notes", "version": "0.1.0"}, "capabilities": {"tools": {}, "resources": {}}, "instructions": "
+
+[ 7] reader: tools/list
+     HTTP 200
+     result: {"tools": [{"name": "search_notes", "description": "Search notes by keyword", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}}}, {
+
+[ 8] reader: search_notes
+     HTTP 200
+     result: {"content": [{"type": "text", "text": "#1: Welcome to the secured MCP server"}], "structuredContent": {"notes": [{"id": 1, "text": "Welcome to the secured MCP s
+
+[ 9] reader: add_note (needs notes:write)
+     HTTP 403
+     WWW-Authenticate: Bearer realm="mcp", error="insufficient_scope", error_description="Calling tool 'add_note' requires scope(s): tools:execute notes:write (missing: note
+     error: {"code": -32003, "message": "Forbidden: Calling tool 'add_note' requires scope(s): tools:execute notes:write (missing: notes:write)", "data": {"error": "insuffi
+
+[10] reader: resources/write
+     HTTP 403
+     WWW-Authenticate: Bearer realm="mcp", error="insufficient_scope", error_description="Calling 'resources/write' requires scope(s): resources:write (missing: resources:wr
+     error: {"code": -32003, "message": "Forbidden: Calling 'resources/write' requires scope(s): resources:write (missing: resources:write)", "data": {"error": "insufficien
+
+[11] writer: add_note
+     HTTP 200
+     result: {"content": [{"type": "text", "text": "created note #2"}], "structuredContent": {"id": 2}}
+
+[12] writer: delete_note (needs notes:admin)
+     HTTP 403
+     WWW-Authenticate: Bearer realm="mcp", error="insufficient_scope", error_description="Calling tool 'delete_note' requires scope(s): tools:execute notes:admin (missing: n
+     error: {"code": -32003, "message": "Forbidden: Calling tool 'delete_note' requires scope(s): tools:execute notes:admin (missing: notes:admin)", "data": {"error": "insu
+
+[13] writer: resources/read
+     HTTP 200
+     result: {"contents": [{"uri": "note://2", "mimeType": "text/plain", "text": "hello from writer"}]}
+
+[14] unknown method
+     HTTP 403
+     WWW-Authenticate: Bearer realm="mcp", error="insufficient_scope", error_description="Method 'admin/shutdown' is not exposed by this server's authorization policy", reso
+     error: {"code": -32003, "message": "Forbidden: Method 'admin/shutdown' is not exposed by this server's authorization policy", "data": {"error": "insufficient_scope", "
+
+Protected resource metadata: {"resource": "http://127.0.0.1:37013", "authorization_servers": ["http://127.0.0.1:44213"], "scopes_supported": ["admin", "notes:admin", "notes:write", "prompts:read", "resources:read", "resources:write", "tools:execute", "tools:read"], "bearer_methods_supported": ["header"], "resource_signing_alg_values_supported": ["RS256"]}

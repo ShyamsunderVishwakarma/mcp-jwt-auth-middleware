@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-jwt-auth-middleware"
+version = "0.1.0"
+description = "JWT / OAuth 2.0 bearer-token authentication middleware for MCP servers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["PyJWT[crypto]>=2.8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+mcp-jwt-server = "mcp_jwt_auth.server:main"
+
+[tool.setuptools.packages.find]
+include = ["mcp_jwt_auth*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
